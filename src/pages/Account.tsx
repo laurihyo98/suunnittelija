@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { supabase } from '../lib/supabase';
+import { supabase, supabaseError } from '../lib/supabase';
 import { useData } from '../data';
 
 export default function Account() {
@@ -15,6 +15,7 @@ export default function Account() {
         <h1>Tili</h1>
         <section className="panel">
           <p>Synkronointi ei ole käytössä, joten tiedot tallentuvat vain tähän selaimeen.</p>
+          {supabaseError && <p className="err">{supabaseError}</p>}
           <p className="muted">Ota synkronointi käyttöön asettamalla ympäristömuuttujat <code>VITE_SUPABASE_URL</code> ja <code>VITE_SUPABASE_ANON_KEY</code>. Ohjeet ovat README-tiedostossa.</p>
         </section>
       </>
