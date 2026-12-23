@@ -74,3 +74,7 @@ th { color:var(--muted); font-weight:500; }
 tr.click { cursor:pointer; }
 tr.click:hover { background:#f6f4ef; }
 input.budget { width:84px; text-align:right; padding:3px 6px; }
+
+.nav-account { margin-top:auto; }
+@media (max-width:760px) { .nav-account { margin-top:0; } }
+code { background:#f0eee8; padding:1px 5px; border-radius:4px; font-size:12px; }

@@ -11,12 +11,13 @@ export default function Home() {
   const days = weekDays();
   const month = iso(new Date()).slice(0, 7);
   const money = monthSummary(readJSON<Tx[]>(MONEY_KEYS.tx, []), readJSON<Rules>(MONEY_KEYS.rules, {}), readJSON<Budgets>(MONEY_KEYS.budgets, {}), month);
-  const date = new Date().toLocaleDateString('fi-FI', { weekday: 'long', day: 'numeric', month: 'long' });
+  const raw = new Date().toLocaleDateString('fi-FI', { weekday: 'long', day: 'numeric', month: 'long' });
+  const date = raw.charAt(0).toUpperCase() + raw.slice(1);
 
   return (
     <>
       <h1>Yleisnäkymä</h1>
-      <p className="muted" style={{ textTransform: 'capitalize' }}>{date}</p>
+      <p className="muted">{date}</p>
       <div className="cards">
         {CATEGORIES.map((c) => {
           const gs = goals.filter((g) => g.category === c.id);

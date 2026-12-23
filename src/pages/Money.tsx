@@ -2,9 +2,10 @@ import { useMemo, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import GoalList from '../components/GoalList';
 import { useLocalStorage } from '../lib/storage';
+import { useData } from '../data';
 import {
   DEFAULT_RULES, MONEY_KEYS, UNCAT, categorizeAll, eur, isSpend, monthOf, parseNordea,
-  type Budgets, type Rules, type Tx,
+  type Tx,
 } from '../lib/money';
 
 const PALETTE = ['#3b5b4a', '#c2703d', '#5b7fa6', '#b4442f', '#8a6bb0', '#d4a73c', '#4a9a9a', '#7a7a7a', '#a0507a', '#6b9a3b', '#c28f8f', '#3d5a80'];
@@ -12,8 +13,7 @@ type Detail = { type: 'day' | 'cat'; value: string } | null;
 
 export default function Money() {
   const [txs, setTxs] = useLocalStorage<Tx[]>(MONEY_KEYS.tx, []);
-  const [rules, setRules] = useLocalStorage<Rules>(MONEY_KEYS.rules, {});
-  const [budgets, setBudgets] = useLocalStorage<Budgets>(MONEY_KEYS.budgets, {});
+  const { rules, setRules, budgets, setBudgets } = useData();
   const [month, setMonth] = useState('all');
   const [detail, setDetail] = useState<Detail>(null);
   const [status, setStatus] = useState<{ msg: string; err?: boolean } | null>(null);
