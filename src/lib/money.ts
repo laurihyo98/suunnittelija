@@ -193,7 +193,7 @@ export function monthSummary(txs: Tx[], rules: Rules, budgets: Budgets, period: 
 }
 
 export const eur = (v: number) =>
-  v.toLocaleString('fi-FI', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  (v || 0).toLocaleString('fi-FI', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
 
 /** Kaikki tunnetut menokategoriat: oletussäännöt, omat säännöt, ohitukset ja budjetit */
 export function knownCategories(rules: Rules, overrides: Overrides, budgets: Budgets): string[] {

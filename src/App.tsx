@@ -7,33 +7,38 @@ import Account from './pages/Account';
 import Categories from './pages/Categories';
 import Today from './pages/Today';
 import { useData } from './data';
+import { ThemeProvider } from './theme';
+import Icon from './components/Icon';
 
 function Nav() {
   const { categories } = useData();
   return (
-    <nav className="nav">
-      <div className="brand">Suunnittelija</div>
-      <NavLink to="/" end>Koti</NavLink>
-      <NavLink to="/paiva">Tänään</NavLink>
+    <nav className="nav" aria-label="Päävalikko">
+      <div className="brand" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7" /></svg>
+      </div>
+      <NavLink to="/" end><Icon name="koti" /><span className="lbl">Koti</span></NavLink>
+      <NavLink to="/paiva"><Icon name="tanaan" /><span className="lbl">Tänään</span></NavLink>
       {categories.map((c) => (
         <NavLink key={c.id} to={`/${c.id}`}>
-          <span className="dot" style={{ background: c.color }} />
-          {c.name}
+          <Icon name={c.id} color={c.color} />
+          <span className="lbl">{c.name}</span>
         </NavLink>
       ))}
-      <NavLink to="/tili" className="nav-account"><SyncDot />Tili</NavLink>
+      <NavLink to="/tili" className="nav-account"><Icon name="tili" /><span className="lbl">Tili</span><SyncDot /></NavLink>
     </nav>
   );
 }
 
 function SyncDot() {
   const { sync } = useData();
-  const color = { ok: '#3b7a57', syncing: '#d4a73c', error: '#b4442f' }[sync.status as string] ?? '#c9c5bb';
-  return <span className="dot" style={{ background: color }} />;
+  const color = { ok: 'var(--ok)', syncing: 'var(--accent)', error: 'var(--bad)' }[sync.status as string];
+  return color ? <span className="dot" style={{ background: color }} title="Synkronoinnin tila" /> : null;
 }
 
 export default function App() {
   return (
+    <ThemeProvider>
     <DataProvider>
       <div className="shell">
         <Nav />
@@ -50,5 +55,6 @@ export default function App() {
         </main>
       </div>
     </DataProvider>
+    </ThemeProvider>
   );
 }

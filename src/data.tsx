@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { DEFAULT_CATEGORIES, type Category, type Goal, type Habit, type Task } from './types';
+import { DEFAULT_CATEGORIES, migrateCategoryColors, type Category, type Goal, type Habit, type Task } from './types';
 import { useLocalStorage } from './lib/storage';
 import { WEALTH_KEYS, type Account, type Balance, type SavingsGoal } from './lib/wealth';
 import { MONEY_KEYS, type Budgets, type Groups, type Overrides, type Rules } from './lib/money';
@@ -71,6 +71,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const ready = useRef(false);            // alkusynkronointi tehty
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // Vanhat tummat oletusvärit uusiksi
+  useEffect(() => { setCategories((cs) => migrateCategoryColors(cs)); }, [setCategories]);
+
   // 1) Kirjautumistila
   useEffect(() => {
     if (!supabase) return;
@@ -81,7 +84,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   const applyRemote = useCallback((data: Snapshot, at: string) => {
     lastJson.current = JSON.stringify(data); // ei tulkita muutokseksi, jota pitäisi työntää takaisin
-    setCategories(data.categories); setGoals(data.goals); setHabits(data.habits); setTasks(data.tasks); setEnergy(data.energy); setRules(data.rules); setBudgets(data.budgets); setOverrides(data.overrides); setPayday(data.payday); setAccounts(data.accounts); setBalances(data.balances); setShowDebts(data.showDebts);
+    setCategories(migrateCategoryColors(data.categories)); setGoals(data.goals); setHabits(data.habits); setTasks(data.tasks); setEnergy(data.energy); setRules(data.rules); setBudgets(data.budgets); setOverrides(data.overrides); setPayday(data.payday); setAccounts(data.accounts); setBalances(data.balances); setShowDebts(data.showDebts);
     setIncome(data.income); setGroups(data.groups); setEssentials(data.essentials);
     setSubscriptions(data.subscriptions); setDismissedSubs(data.dismissedSubs); setSavingsGoals(data.savingsGoals);
     setUpdatedAt(at); uaRef.current = at;

@@ -7,16 +7,18 @@ import Subscriptions from './Subscriptions';
 import { useLocalStorage } from '../lib/storage';
 import { daysBetween, today } from '../lib/dates';
 import { useData } from '../data';
+import { useTheme } from '../theme';
 import {
   MONEY_KEYS, UNCAT, budgetSummary, categorizeAll, eur, isSpend, knownCategories, parseNordea, periodEnd, periodLabel, periodStart,
   type Tx,
 } from '../lib/money';
 
-const PALETTE = ['#3b5b4a', '#c2703d', '#5b7fa6', '#b4442f', '#8a6bb0', '#d4a73c', '#4a9a9a', '#7a7a7a', '#a0507a', '#6b9a3b', '#c28f8f', '#3d5a80'];
 type Detail = { type: 'day' | 'cat' | 'payee'; value: string } | null;
 type Scope = 'payee' | 'tx';
 
 function Spending() {
+  const { theme } = useTheme();
+  const PALETTE = theme.palette;
   const [txs, setTxs] = useLocalStorage<Tx[]>(MONEY_KEYS.tx, []);
   const { rules, setRules, budgets, setBudgets, overrides, setOverrides, payday, setPayday, groups } = useData();
   const [period, setPeriod] = useState('all');

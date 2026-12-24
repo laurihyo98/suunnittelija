@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react';
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useData } from '../data';
+import { useTheme } from '../theme';
 import { uid } from '../lib/storage';
 import { today } from '../lib/dates';
 import { budgetSummary, eur } from '../lib/money';
@@ -10,6 +11,7 @@ import {
 } from '../lib/wealth';
 
 export default function Wealth() {
+  const { theme } = useTheme();
   const { accounts: allAccounts, setAccounts, balances, setBalances, showDebts, setShowDebts, savingsGoals, setSavingsGoals, budgets, groups } = useData();
   const accounts = visibleAccounts(allAccounts, showDebts);
   const [name, setName] = useState('');
@@ -98,9 +100,9 @@ export default function Wealth() {
                 <YAxis fontSize={12} />
                 <Tooltip formatter={(v: number) => eur(v)} />
                 <Legend />
-                <Line type="monotone" dataKey="net" name={showDebts ? 'Netto' : 'Varallisuus'} stroke="#3b5b4a" strokeWidth={2} dot />
-                {showDebts && <Line type="monotone" dataKey="assets" name="Varat" stroke="#5b7fa6" dot={false} />}
-                {showDebts && <Line type="monotone" dataKey="debts" name="Velat" stroke="#b4442f" dot={false} />}
+                <Line type="monotone" dataKey="net" name={showDebts ? 'Netto' : 'Varallisuus'} stroke={theme.chart.net} strokeWidth={2} dot />
+                {showDebts && <Line type="monotone" dataKey="assets" name="Varat" stroke={theme.chart.assets} dot={false} />}
+                {showDebts && <Line type="monotone" dataKey="debts" name="Velat" stroke={theme.chart.debts} dot={false} />}
               </LineChart>
             </ResponsiveContainer>
           </div>

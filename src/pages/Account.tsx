@@ -1,6 +1,24 @@
 import { useState } from 'react';
 import { supabase, supabaseError } from '../lib/supabase';
 import { useData } from '../data';
+import { THEMES, useTheme } from '../theme';
+
+function ThemePicker() {
+  const { theme, setTheme } = useTheme();
+  return (
+    <section className="panel">
+      <h2>Ulkoasu</h2>
+      <div className="theme-pick">
+        {THEMES.map((t) => (
+          <button key={t.id} aria-pressed={theme.id === t.id} onClick={() => setTheme(t.id)}>
+            <span className="sw" style={{ background: t.swatch }} />{t.label}
+          </button>
+        ))}
+      </div>
+      <p className="muted" style={{ marginTop: 10 }}>Valinta tallentuu tähän laitteeseen.</p>
+    </section>
+  );
+}
 
 export default function Account() {
   const { session, sync, syncNow } = useData();
@@ -18,6 +36,7 @@ export default function Account() {
           {supabaseError && <p className="err">{supabaseError}</p>}
           <p className="muted">Ota synkronointi käyttöön asettamalla ympäristömuuttujat <code>VITE_SUPABASE_URL</code> ja <code>VITE_SUPABASE_ANON_KEY</code>. Ohjeet ovat README-tiedostossa.</p>
         </section>
+        <ThemePicker />
       </>
     );
   }
@@ -71,6 +90,7 @@ export default function Account() {
         )}
         {msg && <p className={msg.err ? 'err' : 'ok'}>{msg.text}</p>}
       </section>
+      <ThemePicker />
     </>
   );
 }
