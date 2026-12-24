@@ -1,11 +1,12 @@
 import { Navigate, useParams } from 'react-router-dom';
-import { CATEGORIES } from '../types';
+import { useData } from '../data';
 import GoalList from '../components/GoalList';
 import HabitList from '../components/HabitList';
 
 export default function CategoryPage() {
   const { id } = useParams();
-  const cat = CATEGORIES.find((c) => c.id === id);
+  const { categories } = useData();
+  const cat = categories.find((c) => c.id === id);
   if (!cat) return <Navigate to="/" replace />;
   return (
     <>

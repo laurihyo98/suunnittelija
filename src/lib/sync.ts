@@ -1,11 +1,12 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Goal, Habit } from '../types';
+import { DEFAULT_CATEGORIES, type Category, type Goal, type Habit } from '../types';
 import type { Budgets, Rules } from './money';
 
 export const TABLE = 'suunnittelija_state';
 
 /** Se, mitä synkronoidaan. Tiliotteen tapahtumat jäävät tarkoituksella vain laitteelle. */
 export interface Snapshot {
+  categories: Category[];
   goals: Goal[];
   habits: Habit[];
   rules: Rules;
@@ -26,7 +27,7 @@ export function decide(localUpdatedAt: string | null, remoteUpdatedAt: string | 
 }
 
 export function normalize(d: Partial<Snapshot> | null | undefined): Snapshot {
-  return { goals: d?.goals ?? [], habits: d?.habits ?? [], rules: d?.rules ?? {}, budgets: d?.budgets ?? {} };
+  return { categories: d?.categories?.length ? d.categories : DEFAULT_CATEGORIES, goals: d?.goals ?? [], habits: d?.habits ?? [], rules: d?.rules ?? {}, budgets: d?.budgets ?? {} };
 }
 
 export async function pull(client: SupabaseClient): Promise<Remote | null> {

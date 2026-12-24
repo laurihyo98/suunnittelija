@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import type { Goal, Habit } from './types';
+import { DEFAULT_CATEGORIES, type Category, type Goal, type Habit } from './types';
 import { useLocalStorage } from './lib/storage';
 import { MONEY_KEYS, type Budgets, type Rules } from './lib/money';
 import { supabase } from './lib/supabase';
@@ -11,6 +11,7 @@ export interface SyncState { status: SyncStatus; message?: string; lastSync?: st
 
 type Setter<T> = React.Dispatch<React.SetStateAction<T>>;
 interface DataCtx {
+  categories: Category[]; setCategories: Setter<Category[]>;
   goals: Goal[]; setGoals: Setter<Goal[]>;
   habits: Habit[]; setHabits: Setter<Habit[]>;
   rules: Rules; setRules: Setter<Rules>;
@@ -22,6 +23,7 @@ interface DataCtx {
 const Ctx = createContext<DataCtx | null>(null);
 
 export function DataProvider({ children }: { children: ReactNode }) {
+  const [categories, setCategories] = useLocalStorage<Category[]>('suunnittelija.categories', DEFAULT_CATEGORIES);
   const [goals, setGoals] = useLocalStorage<Goal[]>('suunnittelija.goals', []);
   const [habits, setHabits] = useLocalStorage<Habit[]>('suunnittelija.habits', []);
   const [rules, setRules] = useLocalStorage<Rules>(MONEY_KEYS.rules, {});
@@ -30,7 +32,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [sync, setSync] = useState<SyncState>({ status: supabase ? 'signed-out' : 'off' });
 
-  const snapshot = useMemo<Snapshot>(() => ({ goals, habits, rules, budgets }), [goals, habits, rules, budgets]);
+  const snapshot = useMemo<Snapshot>(() => ({ categories, goals, habits, rules, budgets }), [categories, goals, habits, rules, budgets]);
   const json = JSON.stringify(snapshot);
 
   // Viimeisimmät arvot refeissä, jotta asynkroniset funktiot eivät käytä vanhentunutta tilaa
@@ -51,9 +53,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   const applyRemote = useCallback((data: Snapshot, at: string) => {
     lastJson.current = JSON.stringify(data); // ei tulkita muutokseksi, jota pitäisi työntää takaisin
-    setGoals(data.goals); setHabits(data.habits); setRules(data.rules); setBudgets(data.budgets);
+    setCategories(data.categories); setGoals(data.goals); setHabits(data.habits); setRules(data.rules); setBudgets(data.budgets);
     setUpdatedAt(at); uaRef.current = at;
-  }, [setGoals, setHabits, setRules, setBudgets, setUpdatedAt]);
+  }, [setCategories, setGoals, setHabits, setRules, setBudgets, setUpdatedAt]);
 
   const pushNow = useCallback(async () => {
     const s = sessionRef.current;
@@ -109,7 +111,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const syncNow = useCallback(() => run(reconcile), [run, reconcile]);
 
   return (
-    <Ctx.Provider value={{ goals, setGoals, habits, setHabits, rules, setRules, budgets, setBudgets, session, sync, syncNow }}>
+    <Ctx.Provider value={{ categories, setCategories, goals, setGoals, habits, setHabits, rules, setRules, budgets, setBudgets, session, sync, syncNow }}>
       {children}
     </Ctx.Provider>
   );

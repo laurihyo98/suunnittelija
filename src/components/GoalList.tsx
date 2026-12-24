@@ -1,14 +1,14 @@
 import { useState } from 'react';
-import { CATEGORIES, type Goal } from '../types';
+import type { Goal } from '../types';
 import { goalProgress, useData } from '../data';
 import { uid } from '../lib/storage';
 
 interface Props { category?: string; showCategory?: boolean }
 
 export default function GoalList({ category, showCategory }: Props) {
-  const { goals, setGoals } = useData();
+  const { goals, setGoals, categories } = useData();
   const [title, setTitle] = useState('');
-  const [cat, setCat] = useState(category ?? CATEGORIES[0].id);
+  const [cat, setCat] = useState(category ?? categories[0]?.id ?? '');
   const list = goals.filter((g) => !category || g.category === category);
 
   const patch = (id: string, fn: (g: Goal) => Goal) => setGoals((gs) => gs.map((g) => (g.id === id ? fn(g) : g)));
@@ -27,7 +27,7 @@ export default function GoalList({ category, showCategory }: Props) {
       {list.length === 0 && <p className="muted">Ei vielä tavoitteita. Lisää ensimmäinen alta.</p>}
       {list.map((g) => {
         const p = goalProgress(g);
-        const c = CATEGORIES.find((x) => x.id === g.category);
+        const c = categories.find((x) => x.id === g.category);
         return (
           <div className="goal" key={g.id}>
             <div className="goal-head">
@@ -57,7 +57,7 @@ export default function GoalList({ category, showCategory }: Props) {
         <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Uusi tavoite, esim. Juokse 10 km" />
         {!category && (
           <select value={cat} onChange={(e) => setCat(e.target.value)}>
-            {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         )}
         <button className="primary" type="submit">Lisää</button>
