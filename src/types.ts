@@ -11,3 +11,11 @@ export const DEFAULT_CATEGORIES: Category[] = [
 export interface Step { id: string; text: string; done: boolean }
 export interface Goal { id: string; title: string; category: string; steps: Step[]; createdAt: string }
 export interface Habit { id: string; title: string; category: string; weeklyTarget: number; done: string[] } // done = ISO-päivät
+
+export type Slot = 'aamu' | 'iltapaiva' | 'ilta';
+export const SLOTS: { id: Slot; label: string }[] = [
+  { id: 'aamu', label: 'Aamu' },
+  { id: 'iltapaiva', label: 'Iltapäivä' },
+  { id: 'ilta', label: 'Ilta' },
+];
+export interface Task { id: string; text: string; done: boolean; date: string; slot: Slot; urgent: boolean }

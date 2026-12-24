@@ -7,7 +7,8 @@ import { readJSON } from '../lib/storage';
 import { MONEY_KEYS, eur, monthSummary, type Budgets, type Rules, type Tx } from '../lib/money';
 
 export default function Home() {
-  const { goals, habits, categories } = useData();
+  const { goals, habits, categories, tasks } = useData();
+  const todays = tasks.filter((t) => t.date === iso(new Date()));
   const days = weekDays();
   const month = iso(new Date()).slice(0, 7);
   const money = monthSummary(readJSON<Tx[]>(MONEY_KEYS.tx, []), readJSON<Rules>(MONEY_KEYS.rules, {}), readJSON<Budgets>(MONEY_KEYS.budgets, {}), month);
@@ -17,7 +18,7 @@ export default function Home() {
   return (
     <>
       <h1>Yleisnäkymä</h1>
-      <p className="muted">{date}</p>
+      <p className="muted">{date} · <Link to="/paiva" style={{ textDecoration: 'underline' }}>Tänään: {todays.filter((t) => t.done).length}/{todays.length} tehtävää</Link></p>
       <div className="cards">
         {categories.map((c) => {
           const gs = goals.filter((g) => g.category === c.id);

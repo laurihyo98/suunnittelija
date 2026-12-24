@@ -18,7 +18,7 @@ describe('decide', () => {
 
 describe('normalize', () => {
   it('täyttää puuttuvat kentät', () => {
-    expect(normalize({ goals: [] })).toEqual({ categories: DEFAULT_CATEGORIES, goals: [], habits: [], rules: {}, budgets: {} });
+    expect(normalize({ goals: [] })).toEqual({ categories: DEFAULT_CATEGORIES, goals: [], habits: [], tasks: [], energy: {}, rules: {}, budgets: {} });
     expect(normalize(null).habits).toEqual([]);
   });
 });

@@ -5,6 +5,7 @@ import CategoryPage from './pages/CategoryPage';
 import Money from './pages/Money';
 import Account from './pages/Account';
 import Categories from './pages/Categories';
+import Today from './pages/Today';
 import { useData } from './data';
 
 function Nav() {
@@ -13,6 +14,7 @@ function Nav() {
     <nav className="nav">
       <div className="brand">Suunnittelija</div>
       <NavLink to="/" end>Koti</NavLink>
+      <NavLink to="/paiva">Tänään</NavLink>
       {categories.map((c) => (
         <NavLink key={c.id} to={`/${c.id}`}>
           <span className="dot" style={{ background: c.color }} />
@@ -38,6 +40,7 @@ export default function App() {
         <main className="content">
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/paiva" element={<Today />} />
             <Route path="/raha" element={<Money />} />
             <Route path="/tili" element={<Account />} />
             <Route path="/kategoriat" element={<Categories />} />
