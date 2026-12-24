@@ -55,6 +55,51 @@ describe('DataProvider + Supabase', () => {
     expect(row.data.goals).toHaveLength(1);
   });
 
+  it('budjetti ja velkojen piilotus lähtevät palvelimelle', async () => {
+    localStorage.setItem('suunnittelija.money.budgets', JSON.stringify({ Ruokakaupat: 300 }));
+    localStorage.setItem('suunnittelija.wealth.showDebts', JSON.stringify(false));
+    localStorage.setItem('suunnittelija.updatedAt', JSON.stringify('2026-12-23T09:00:00.000Z'));
+    render(<DataProvider><Probe /></DataProvider>);
+    await waitFor(() => expect(upsert).toHaveBeenCalledTimes(1));
+    const row = upsert.mock.calls[0][0] as { data: { budgets: unknown; showDebts: boolean } };
+    expect(row.data.budgets).toEqual({ Ruokakaupat: 300 });
+    expect(row.data.showDebts).toBe(false);
+  });
+
+  it('palvelimelta haettu budjetti tulee laitteelle', async () => {
+    remoteRow = { data: { budgets: { Vuokra: 900 }, showDebts: false }, updated_at: '2026-12-23T10:00:00Z' };
+    render(<DataProvider><Probe /></DataProvider>);
+    await waitFor(() => expect(screen.getByTestId('status').textContent).toBe('ok'));
+    expect(JSON.parse(localStorage.getItem('suunnittelija.money.budgets')!)).toEqual({ Vuokra: 900 });
+    expect(JSON.parse(localStorage.getItem('suunnittelija.wealth.showDebts')!)).toBe(false);
+  });
+
+  it('uudet budjetti-, tilaus- ja tavoitetiedot synkronoituvat molempiin suuntiin', async () => {
+    const extra = {
+      income: 3650, groups: { Vuokra: 'kiintea' }, essentials: ['Vuokra'],
+      subscriptions: [{ id: 's', name: 'Spotify', amount: 13, active: true }], dismissedSubs: ['Netflix'],
+      savingsGoals: [{ id: 'g', name: 'Puskuri', target: 3000, deadline: '2027-06-01', accountId: '', manual: 100 }],
+    };
+    localStorage.setItem('suunnittelija.money.income', JSON.stringify(extra.income));
+    localStorage.setItem('suunnittelija.money.groups', JSON.stringify(extra.groups));
+    localStorage.setItem('suunnittelija.money.essentials', JSON.stringify(extra.essentials));
+    localStorage.setItem('suunnittelija.subs', JSON.stringify(extra.subscriptions));
+    localStorage.setItem('suunnittelija.subs.dismissed', JSON.stringify(extra.dismissedSubs));
+    localStorage.setItem('suunnittelija.wealth.goals', JSON.stringify(extra.savingsGoals));
+    localStorage.setItem('suunnittelija.updatedAt', JSON.stringify('2026-12-23T09:00:00.000Z'));
+    render(<DataProvider><Probe /></DataProvider>);
+    await waitFor(() => expect(upsert).toHaveBeenCalledTimes(1));
+    expect((upsert.mock.calls[0][0] as { data: unknown }).data).toMatchObject(extra);
+    cleanup(); localStorage.clear(); upsert.mockClear();
+    remoteRow = { data: extra, updated_at: '2026-12-23T10:00:00Z' };
+    render(<DataProvider><Probe /></DataProvider>);
+    await waitFor(() => expect(screen.getByTestId('status').textContent).toBe('ok'));
+    expect(JSON.parse(localStorage.getItem('suunnittelija.money.income')!)).toBe(3650);
+    expect(JSON.parse(localStorage.getItem('suunnittelija.subs')!)).toHaveLength(1);
+    expect(JSON.parse(localStorage.getItem('suunnittelija.wealth.goals')!)[0].name).toBe('Puskuri');
+    expect(JSON.parse(localStorage.getItem('suunnittelija.money.essentials')!)).toEqual(['Vuokra']);
+  });
+
   it('muutos tallennetaan palvelimelle viiveellä, yhtenä kutsuna', async () => {
     remoteRow = { data: { goals: [] }, updated_at: '2026-12-23T10:00:00Z' };
     render(<DataProvider><Probe /></DataProvider>);

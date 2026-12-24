@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { categorize, categorizeAll, cleanName, monthSummary, parseNordea, toISODate, toNum } from './money';
+import { categorize, categorizeAll, cleanName, monthSummary, parseNordea, periodLabel, periodStart, toISODate, toNum } from './money';
 
 // Keksitty esimerkki Nordean viennin sarakkeista (ei oikeaa dataa)
 const CSV = [
@@ -63,7 +63,7 @@ describe('categorize', () => {
 describe('monthSummary', () => {
   it('laskee kulut ilman siirtoja ja tuloja', () => {
     const rows = parseNordea(CSV).rows;
-    const s = monthSummary(rows, {}, { Ruokakaupat: 100, Ravintolat: 50 }, '2026-12');
+    const s = monthSummary(rows, {}, { Ruokakaupat: 100, Ravintolat: 50 }, '2026-12-01');
     // -6 -28,90 -79,99 +29,99 (Voltin palautus vähentää kuluja) = 84,90
     expect(s.spent).toBeCloseTo(84.9, 2);
     expect(s.budget).toBe(150);
@@ -76,5 +76,40 @@ describe('categorizeAll', () => {
     const volt = categorizeAll(rows).filter((t) => t.name.startsWith('VOLT'));
     expect(volt.map((t) => t.cat)).toEqual(['Luokittelematon', 'Luokittelematon']);
     expect(categorizeAll(rows).find((t) => t.name === 'Työnantaja Oy')?.cat).toBe('Tulot');
+  });
+});
+
+describe('palkkapäiväjaksot', () => {
+  it('palkkapäivä 1 = kalenterikuukausi', () => {
+    expect(periodStart('2026-12-24', 1)).toBe('2026-12-01');
+    expect(periodLabel('2026-12-01', 1)).toBe('2026-12');
+  });
+  it('jakso alkaa palkkapäivänä', () => {
+    expect(periodStart('2026-12-15', 15)).toBe('2026-12-15');
+    expect(periodStart('2026-12-31', 15)).toBe('2026-12-15');
+    expect(periodStart('2027-01-14', 15)).toBe('2026-12-15');
+    expect(periodStart('2027-01-15', 15)).toBe('2027-01-15');
+  });
+  it('viikonloppuna palkkapäivä siirtyy edelliseen perjantaihin', () => {
+    // 15.11.2026 on sunnuntai -> pe 13.11.
+    expect(periodStart('2026-11-13', 15)).toBe('2026-11-13');
+    expect(periodStart('2026-11-12', 15)).toBe('2026-10-15');
+    expect(periodStart('2026-12-14', 15)).toBe('2026-11-13');
+  });
+  it('lyhyen kuukauden palkkapäivä 31 osuu kuun viimeiseen päivään', () => {
+    expect(periodStart('2027-02-28', 31)).toBe('2027-02-26'); // 28.2.2027 on su -> pe 26.2.
+  });
+  it('jakson nimi', () => {
+    expect(periodLabel('2026-12-15', 15)).toBe('15.12.–14.1.2027');
+  });
+});
+
+describe('yksittäisen tapahtuman ohitus', () => {
+  it('ohitus voittaa säännön ja koskee vain yhtä tapahtumaa', () => {
+    const rows = parseNordea(CSV).rows;
+    const a = rows.find((t) => t.name === 'Vapiano')!;
+    const r = categorizeAll(rows, {}, { [a.key]: 'Herkut' });
+    expect(r.find((t) => t.key === a.key)!.cat).toBe('Herkut');
+    expect(r.filter((t) => t.cat === 'Herkut')).toHaveLength(1);
   });
 });

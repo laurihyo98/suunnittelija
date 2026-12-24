@@ -102,3 +102,31 @@ button:disabled { opacity:.35; cursor:default; }
 .habit-title { flex:1; font-size:14px; }
 .tick { width:34px; height:34px; padding:0; border-radius:50%; font-size:16px; }
 .tick.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+
+.payday { display:flex; align-items:center; gap:6px; font-size:14px; }
+.payday input { width:64px; text-align:right; }
+.scope { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:8px; font-size:13px; }
+.scope label { display:flex; gap:5px; align-items:center; }
+.scope input { padding:0; }
+td select { width:100%; font-size:13px; padding:4px 6px; }
+
+.tabs { display:flex; gap:6px; margin:12px 0 0; border-bottom:1px solid var(--line); }
+.tabs button { border:0; border-bottom:3px solid transparent; border-radius:0; background:none; padding:8px 14px; }
+.tabs button.on { border-bottom-color:var(--accent); font-weight:600; }
+.acct-val { width:110px; text-align:right; }
+.hist { display:flex; gap:12px; align-items:center; padding:2px 0 2px 28px; font-size:13px; }
+
+.toggle { display:flex; gap:8px; align-items:center; font-size:14px; cursor:pointer; }
+.toggle input { padding:0; }
+
+.group-row td { background:#f6f4ef; }
+td input[type=checkbox] { padding:0; }
+
+.scroll-list { max-height:420px; overflow:auto; border:1px solid var(--line); border-radius:8px; padding:0 6px; }
+button.payee-link { padding:0; text-align:left; font-size:13px; color:var(--ink); text-decoration:underline; text-decoration-color:#c9c5bb; text-underline-offset:3px; }
+button.payee-link:hover { text-decoration-color:var(--accent); color:var(--accent); }
+.payee-head { display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin-bottom:8px; }
+.payee-head select { font-size:13px; padding:4px 6px; }
+
+.col { display:flex; flex-direction:column; gap:16px; }
+.col > .panel { margin:0; }

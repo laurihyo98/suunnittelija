@@ -1,6 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { DEFAULT_CATEGORIES, type Category, type Goal, type Habit, type Task } from '../types';
-import type { Budgets, Rules } from './money';
+import type { Budgets, Groups, Overrides, Rules } from './money';
+import type { Subscription } from './subscriptions';
+import type { Account, Balance, SavingsGoal } from './wealth';
 
 export const TABLE = 'suunnittelija_state';
 
@@ -13,6 +15,17 @@ export interface Snapshot {
   energy: Record<string, number>;
   rules: Rules;
   budgets: Budgets;
+  overrides: Overrides;
+  payday: number;
+  accounts: Account[];
+  balances: Balance[];
+  showDebts: boolean;
+  income: number;
+  groups: Groups;
+  essentials: string[];
+  subscriptions: Subscription[];
+  dismissedSubs: string[];
+  savingsGoals: SavingsGoal[];
 }
 export interface Remote { data: Snapshot; updatedAt: string }
 
@@ -29,7 +42,8 @@ export function decide(localUpdatedAt: string | null, remoteUpdatedAt: string | 
 }
 
 export function normalize(d: Partial<Snapshot> | null | undefined): Snapshot {
-  return { categories: d?.categories?.length ? d.categories : DEFAULT_CATEGORIES, goals: d?.goals ?? [], habits: d?.habits ?? [], tasks: d?.tasks ?? [], energy: d?.energy ?? {}, rules: d?.rules ?? {}, budgets: d?.budgets ?? {} };
+  return { categories: d?.categories?.length ? d.categories : DEFAULT_CATEGORIES, goals: d?.goals ?? [], habits: d?.habits ?? [], tasks: d?.tasks ?? [], energy: d?.energy ?? {}, rules: d?.rules ?? {}, budgets: d?.budgets ?? {}, overrides: d?.overrides ?? {}, payday: d?.payday ?? 1, accounts: d?.accounts ?? [], balances: d?.balances ?? [], showDebts: d?.showDebts ?? true,
+    income: d?.income ?? 0, groups: d?.groups ?? {}, essentials: d?.essentials ?? [], subscriptions: d?.subscriptions ?? [], dismissedSubs: d?.dismissedSubs ?? [], savingsGoals: d?.savingsGoals ?? [] };
 }
 
 export async function pull(client: SupabaseClient): Promise<Remote | null> {

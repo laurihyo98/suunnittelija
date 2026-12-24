@@ -4,14 +4,17 @@ import { goalProgress, useData } from '../data';
 import GoalList from '../components/GoalList';
 import { iso, weekDays } from '../lib/dates';
 import { readJSON } from '../lib/storage';
-import { MONEY_KEYS, eur, monthSummary, type Budgets, type Rules, type Tx } from '../lib/money';
+import { totalsAt, visibleAccounts } from '../lib/wealth';
+import { MONEY_KEYS, eur, monthSummary, periodStart, type Budgets, type Rules, type Tx } from '../lib/money';
 
 export default function Home() {
-  const { goals, habits, categories, tasks } = useData();
+  const { goals, habits, categories, tasks, payday, overrides, accounts, balances, showDebts } = useData();
+  const shown = visibleAccounts(accounts, showDebts);
+  const wealth = totalsAt(shown, balances);
   const todays = tasks.filter((t) => t.date === iso(new Date()));
   const days = weekDays();
-  const month = iso(new Date()).slice(0, 7);
-  const money = monthSummary(readJSON<Tx[]>(MONEY_KEYS.tx, []), readJSON<Rules>(MONEY_KEYS.rules, {}), readJSON<Budgets>(MONEY_KEYS.budgets, {}), month);
+  const period = periodStart(iso(new Date()), payday);
+  const money = monthSummary(readJSON<Tx[]>(MONEY_KEYS.tx, []), readJSON<Rules>(MONEY_KEYS.rules, {}), readJSON<Budgets>(MONEY_KEYS.budgets, {}), period, payday, overrides);
   const raw = new Date().toLocaleDateString('fi-FI', { weekday: 'long', day: 'numeric', month: 'long' });
   const date = raw.charAt(0).toUpperCase() + raw.slice(1);
 
@@ -35,6 +38,7 @@ export default function Home() {
               {c.id === MONEY_ID && (
                 <div className="muted" style={{ marginTop: 6 }}>
                   Kulut {eur(money.spent)}{money.budget ? ` / budjetti ${eur(money.budget)}` : ' tässä kuussa'}
+                  {shown.length > 0 && <div>{showDebts ? 'Nettovarallisuus' : 'Varallisuus'} {eur(wealth.net)}</div>}
                 </div>
               )}
             </Link>

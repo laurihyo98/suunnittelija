@@ -2,7 +2,9 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { Session } from '@supabase/supabase-js';
 import { DEFAULT_CATEGORIES, type Category, type Goal, type Habit, type Task } from './types';
 import { useLocalStorage } from './lib/storage';
-import { MONEY_KEYS, type Budgets, type Rules } from './lib/money';
+import { WEALTH_KEYS, type Account, type Balance, type SavingsGoal } from './lib/wealth';
+import { MONEY_KEYS, type Budgets, type Groups, type Overrides, type Rules } from './lib/money';
+import { SUB_KEYS, type Subscription } from './lib/subscriptions';
 import { supabase } from './lib/supabase';
 import { decide, pull, push, type Snapshot } from './lib/sync';
 
@@ -17,6 +19,17 @@ interface DataCtx {
   tasks: Task[]; setTasks: Setter<Task[]>;
   energy: Record<string, number>; setEnergy: Setter<Record<string, number>>;
   rules: Rules; setRules: Setter<Rules>;
+  overrides: Overrides; setOverrides: Setter<Overrides>;
+  payday: number; setPayday: Setter<number>;
+  accounts: Account[]; setAccounts: Setter<Account[]>;
+  balances: Balance[]; setBalances: Setter<Balance[]>;
+  showDebts: boolean; setShowDebts: Setter<boolean>;
+  income: number; setIncome: Setter<number>;
+  groups: Groups; setGroups: Setter<Groups>;
+  essentials: string[]; setEssentials: Setter<string[]>;
+  subscriptions: Subscription[]; setSubscriptions: Setter<Subscription[]>;
+  dismissedSubs: string[]; setDismissedSubs: Setter<string[]>;
+  savingsGoals: SavingsGoal[]; setSavingsGoals: Setter<SavingsGoal[]>;
   budgets: Budgets; setBudgets: Setter<Budgets>;
   session: Session | null;
   sync: SyncState;
@@ -31,12 +44,23 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [tasks, setTasks] = useLocalStorage<Task[]>('suunnittelija.tasks', []);
   const [energy, setEnergy] = useLocalStorage<Record<string, number>>('suunnittelija.energy', {});
   const [rules, setRules] = useLocalStorage<Rules>(MONEY_KEYS.rules, {});
+  const [overrides, setOverrides] = useLocalStorage<Overrides>(MONEY_KEYS.overrides, {});
+  const [payday, setPayday] = useLocalStorage<number>(MONEY_KEYS.payday, 1);
+  const [accounts, setAccounts] = useLocalStorage<Account[]>(WEALTH_KEYS.accounts, []);
+  const [balances, setBalances] = useLocalStorage<Balance[]>(WEALTH_KEYS.balances, []);
+  const [showDebts, setShowDebts] = useLocalStorage<boolean>(WEALTH_KEYS.showDebts, true);
+  const [income, setIncome] = useLocalStorage<number>(MONEY_KEYS.income, 0);
+  const [groups, setGroups] = useLocalStorage<Groups>(MONEY_KEYS.groups, {});
+  const [essentials, setEssentials] = useLocalStorage<string[]>(MONEY_KEYS.essentials, []);
+  const [subscriptions, setSubscriptions] = useLocalStorage<Subscription[]>(SUB_KEYS.subs, []);
+  const [dismissedSubs, setDismissedSubs] = useLocalStorage<string[]>(SUB_KEYS.dismissed, []);
+  const [savingsGoals, setSavingsGoals] = useLocalStorage<SavingsGoal[]>(WEALTH_KEYS.goals, []);
   const [budgets, setBudgets] = useLocalStorage<Budgets>(MONEY_KEYS.budgets, {});
   const [updatedAt, setUpdatedAt] = useLocalStorage<string | null>('suunnittelija.updatedAt', null);
   const [session, setSession] = useState<Session | null>(null);
   const [sync, setSync] = useState<SyncState>({ status: supabase ? 'signed-out' : 'off' });
 
-  const snapshot = useMemo<Snapshot>(() => ({ categories, goals, habits, tasks, energy, rules, budgets }), [categories, goals, habits, tasks, energy, rules, budgets]);
+  const snapshot = useMemo<Snapshot>(() => ({ categories, goals, habits, tasks, energy, rules, budgets, overrides, payday, accounts, balances, showDebts, income, groups, essentials, subscriptions, dismissedSubs, savingsGoals }), [categories, goals, habits, tasks, energy, rules, budgets, overrides, payday, accounts, balances, showDebts, income, groups, essentials, subscriptions, dismissedSubs, savingsGoals]);
   const json = JSON.stringify(snapshot);
 
   // Viimeisimmät arvot refeissä, jotta asynkroniset funktiot eivät käytä vanhentunutta tilaa
@@ -57,9 +81,11 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   const applyRemote = useCallback((data: Snapshot, at: string) => {
     lastJson.current = JSON.stringify(data); // ei tulkita muutokseksi, jota pitäisi työntää takaisin
-    setCategories(data.categories); setGoals(data.goals); setHabits(data.habits); setTasks(data.tasks); setEnergy(data.energy); setRules(data.rules); setBudgets(data.budgets);
+    setCategories(data.categories); setGoals(data.goals); setHabits(data.habits); setTasks(data.tasks); setEnergy(data.energy); setRules(data.rules); setBudgets(data.budgets); setOverrides(data.overrides); setPayday(data.payday); setAccounts(data.accounts); setBalances(data.balances); setShowDebts(data.showDebts);
+    setIncome(data.income); setGroups(data.groups); setEssentials(data.essentials);
+    setSubscriptions(data.subscriptions); setDismissedSubs(data.dismissedSubs); setSavingsGoals(data.savingsGoals);
     setUpdatedAt(at); uaRef.current = at;
-  }, [setCategories, setGoals, setHabits, setTasks, setEnergy, setRules, setBudgets, setUpdatedAt]);
+  }, [setCategories, setGoals, setHabits, setTasks, setEnergy, setRules, setBudgets, setOverrides, setPayday, setAccounts, setBalances, setShowDebts, setIncome, setGroups, setEssentials, setSubscriptions, setDismissedSubs, setSavingsGoals, setUpdatedAt]);
 
   const pushNow = useCallback(async () => {
     const s = sessionRef.current;
@@ -115,7 +141,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const syncNow = useCallback(() => run(reconcile), [run, reconcile]);
 
   return (
-    <Ctx.Provider value={{ categories, setCategories, goals, setGoals, habits, setHabits, tasks, setTasks, energy, setEnergy, rules, setRules, budgets, setBudgets, session, sync, syncNow }}>
+    <Ctx.Provider value={{ categories, setCategories, goals, setGoals, habits, setHabits, tasks, setTasks, energy, setEnergy, rules, setRules, overrides, setOverrides, payday, setPayday, accounts, setAccounts, balances, setBalances, showDebts, setShowDebts, income, setIncome, groups, setGroups, essentials, setEssentials,
+      subscriptions, setSubscriptions, dismissedSubs, setDismissedSubs, savingsGoals, setSavingsGoals, budgets, setBudgets, session, sync, syncNow }}>
       {children}
     </Ctx.Provider>
   );
